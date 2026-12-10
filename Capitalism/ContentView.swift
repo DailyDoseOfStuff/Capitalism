@@ -8,25 +8,52 @@
 import SwiftUI
 
 struct ContentView: View {
-    
-    @State var enemies: [enemy] = [
+
+    @State private var enemies: [enemy] = [
         enemy(level: 1),
         enemy(level: 2),
         enemy(level: 3),
         enemy(level: 4)
     ]
-    
+    private let minigun = Minigun(fireRate: 0.5, damage: 1, cooldown: 0)
+    private let updateInterval = 0.1
+
     var body: some View {
         VStack {
-            ForEach(enemies) { dot in
-               
-                if !dot.dead {
-                    EnemyView(bob: dot)
+            ZStack {
+                VStack {
+                    ForEach(enemies) { target in
+                        if !target.dead {
+                            EnemyView(bob: target)
+                        }
+                    }
                 }
-               
+            }
+            .frame(height: 400)
+            .frame(maxWidth: .infinity)
+            .background(Color.blue)
+
+            TabView {
+                Tab("Battle", systemImage: "") {
+                    Text("bat")
+                }
+                Tab("Weapons", systemImage: "") {
+                    Text("wep")
+                }
+                Tab("Upgrades", systemImage: "") {
+                    Text("upg")
+                }
+                Tab("Settings", systemImage: "") {
+                    Text("set")
+                }
             }
         }
-        .padding()
+        .task {
+            while !Task.isCancelled {
+                minigun.minigun(enemyArray: &enemies, deltaTime: updateInterval)
+                try? await Task.sleep(for: .seconds(updateInterval))
+            }
+        }
     }
 }
 
