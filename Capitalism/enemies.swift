@@ -8,32 +8,49 @@
 import Foundation
 import SwiftUI
 
-
-struct enemies : Identifiable{
+struct enemy: Identifiable {
     let id = UUID()
-    var dead:Bool = false
+    var dead: Bool = false
     var hp: Int
+    var maxHp: Int
     var level: Int = 1
-    
-    init(level: Int) {
-        self.level = level
-        
+    var position: CGPoint
+    var radius: CGFloat
+
+    var color: Color {
         switch level {
         case 1:
-            self.hp = 10
+            return .white
         case 2:
-            self.hp = 25
+            return .green
         case 3:
-            self.hp = 50
+            return .orange
         case 4:
-            self.hp = 100
+            return .red
         default:
-            self.hp = 10
+            return .white
         }
-        
     }
-    
-    
-    
-    
+
+    init(level: Int, position: CGPoint = .zero, radius: CGFloat = 20) {
+        self.level = level
+        self.position = position
+        self.radius = radius
+
+        switch level {
+        case 1:
+            self.maxHp = 10
+        case 2:
+            self.maxHp = 25
+        case 3:
+            self.maxHp = 50
+        case 4:
+            self.maxHp = 100
+        default:
+            self.maxHp = 10
+        }
+
+        self.hp = self.maxHp
+    }
+
 }
