@@ -8,9 +8,32 @@
 import SwiftUI
 
 struct ContentView: View {
+    
+    @State var enemies: [Any] = [] //this will be enemy array
+    
+    var minigun = Minigun(fireRate: 0.5, damage: 1, cooldown: 0)
+    
     var body: some View {
         VStack {
-            TopHalfView()
+            ZStack {
+                //put all the weapons here
+                //minigun
+                
+                
+                
+                //notes from gemini
+                //Text("Count: \(counter)")
+                            //.task {
+                                // Runs automatically when the view appears,
+                                // and cancels automatically when the view disappears.
+                                //while !Task.isCancelled {
+                                    //counter += 1
+                                    
+                                    // Suspends the loop without freezing the UI
+                                    //try? await Task.sleep(for: .seconds(1))
+                                //}
+                            //}
+            }
                 .frame(height: 400)
                 .frame(maxWidth: .infinity)
                 .background(Color(.blue))
@@ -27,6 +50,14 @@ struct ContentView: View {
                 Tab("Settings", systemImage: ""){
                     Text("set")
                 }
+            }
+        }
+        .task {
+            while !Task.isCancelled{
+                
+                minigun.minigun(enemyArray: enemies)
+                
+                try? await Task.sleep(for: .seconds(0.1))
             }
         }
     }
