@@ -9,33 +9,54 @@ import SwiftUI
 
 struct ContentView: View {
 
-    @State private var enemies: [enemy] = [
-        enemy(level: 1),
-        enemy(level: 2),
-        enemy(level: 3),
-        enemy(level: 4)
-    ]
+    @State private var enemies: [enemy] = []
+    @State private var hasSpawnedEnemies = false
+
     private let minigun = Minigun(fireRate: 0.5, damage: 1, cooldown: 0)
     private let updateInterval = 0.1
+    private let fieldSize = CGSize(width: 370, height: 400)
+
+    private func spawnEnemy(level: Int, radius: CGFloat = 20) {
+        let minX = radius
+        let minY = radius + 16
+        let maxX = fieldSize.width - minX
+        let maxY = fieldSize.height - minY
+
+        guard maxX > minX, maxY > minY else { return }
+
+        let randomPosition = CGPoint(
+            x: CGFloat.random(in: minX...maxX),
+            y: CGFloat.random(in: minY...maxY)
+        )
+
+        enemies.append(
+            enemy(level: level, position: randomPosition, radius: radius)
+        )
+    }
 
     var body: some View {
         VStack {
-            ZStack {
-                VStack {
-                    ForEach(enemies) { target in
-                        if !target.dead {
-                            EnemyView(bob: target)
-                        }
-                    }
-                }
-            }
-            .frame(height: 400)
-            .frame(maxWidth: .infinity)
-            .background(Color.blue)
-
             TabView {
                 Tab("Battle", systemImage: "") {
-                    Text("bat")
+                    ZStack {
+                        ForEach(enemies.filter { !$0.dead }) { target in
+                            EnemyView(bob: target)
+                                .position(target.position)
+                        }
+                    }
+                    .frame(width: fieldSize.width, height: fieldSize.height)
+                    .border(.black, width: 2)
+                    .clipped()
+                    .onAppear {
+                        guard !hasSpawnedEnemies else { return }
+                        hasSpawnedEnemies = true
+                        for _ in 0..<5 {
+                            spawnEnemy(level: Int.random(in: 1...4))
+                        }
+                    }
+                    .frame(height: 400)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.blue)
                 }
                 Tab("Weapons", systemImage: "") {
                     Text("wep")
