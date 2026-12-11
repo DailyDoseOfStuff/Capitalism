@@ -12,7 +12,7 @@ struct ContentView: View {
     @State private var enemies: [enemy] = []
     @State private var hasSpawnedEnemies = false
 
-    private let minigun = Minigun(fireRate: 0.5, damage: 1, cooldown: 0)
+    private let minigun = Minigun(fireRate: 0.1, damage: 1, cooldown: 0)
     private let updateInterval = 0.1
     private let fieldSize = CGSize(width: 370, height: 400)
 
@@ -72,6 +72,8 @@ struct ContentView: View {
         .task {
             while !Task.isCancelled {
                 minigun.minigun(enemyArray: &enemies, deltaTime: updateInterval)
+                print("hp: \(enemies[3].hp)")
+                //counter += 1
                 try? await Task.sleep(for: .seconds(updateInterval))
             }
         }
