@@ -9,13 +9,14 @@ import SwiftUI
 
 struct ContentView: View {
 
+    @State var counter = 1
     @State private var enemies: [enemy] = [
         enemy(level: 1),
         enemy(level: 2),
         enemy(level: 3),
         enemy(level: 4)
     ]
-    private let minigun = Minigun(fireRate: 0.5, damage: 1, cooldown: 0)
+    private let minigun = Minigun(fireRate: 0.1, damage: 1, cooldown: 0)
     private let updateInterval = 0.1
 
     var body: some View {
@@ -51,6 +52,8 @@ struct ContentView: View {
         .task {
             while !Task.isCancelled {
                 minigun.minigun(enemyArray: &enemies, deltaTime: updateInterval)
+                print("hp: \(enemies[3].hp)")
+                //counter += 1
                 try? await Task.sleep(for: .seconds(updateInterval))
             }
         }
