@@ -23,6 +23,7 @@ class waveManager {
     var timer: Timer?
     var timeRemaining: Int = 300
     var waveTime: Int = 300
+    var player: playerData = playerData(highestRound: 0)
 
     init(enemies: [enemy]) {
         self.enemies = enemies
@@ -65,6 +66,7 @@ class waveManager {
         }
         
         if timeRemaining == 0 && enemiesAlive {
+            player.updateHighScore(currentWave)
             stop()
             isGameOver = true
         }
