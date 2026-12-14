@@ -6,6 +6,7 @@
 //
 
 import Foundation
+
 class Minigun {
     var fireRate: Double
     var damage: Int

@@ -16,6 +16,7 @@ struct enemy: Identifiable {
     var level: Int = 1
     var position: CGPoint
     var radius: CGFloat
+    var wave: Int
 
     var color: Color {
         switch level {
@@ -32,25 +33,31 @@ struct enemy: Identifiable {
         }
     }
 
-    init(level: Int, position: CGPoint = .zero, radius: CGFloat = 20) {
+    init(
+        level: Int,
+        position: CGPoint = .zero,
+        radius: CGFloat = 20,
+        wave: Int = 1
+    ) {
         self.level = level
         self.position = position
         self.radius = radius
 
         switch level {
         case 1:
-            self.maxHp = 10
+            self.maxHp = 10 + (wave - 1) * 5
         case 2:
-            self.maxHp = 25
+            self.maxHp = 25 + (wave - 1) * 5
         case 3:
-            self.maxHp = 50
+            self.maxHp = 50 + (wave - 1) * 5
         case 4:
-            self.maxHp = 100
+            self.maxHp = 100 + (wave - 1) * 5
         default:
-            self.maxHp = 10
+            self.maxHp = 10 + (wave - 1) * 5
         }
 
         self.hp = self.maxHp
+        self.wave = wave
     }
 
 }
