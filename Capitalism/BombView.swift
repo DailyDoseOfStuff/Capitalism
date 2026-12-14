@@ -8,11 +8,15 @@
 import SwiftUI
 
 struct BombView: View {
+    var radius: Double
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Circle()
+            .fill(Color(hue: 0.055, saturation: 1, brightness: 1, opacity: 0.5))
+            .stroke(Color(hue: 0.055, saturation: 1, brightness: 1), lineWidth: 3)
+            .frame(width: radius * 2)
     }
 }
 
 #Preview {
-    BombView()
+    BombView(radius: 150.0)
 }
