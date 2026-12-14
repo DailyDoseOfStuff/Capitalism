@@ -11,6 +11,8 @@ class Minigun {
     var damage: Int
     var cooldown: Double
     var targetStrong = true
+    var multishotAmount = 1
+    
 
     init(fireRate: Double, damage: Int, cooldown: Double) {
         self.fireRate = fireRate
@@ -18,16 +20,16 @@ class Minigun {
         self.cooldown = cooldown
     }
 
-    func minigun(enemyArray: inout [enemy], deltaTime: Double) {
-        guard deltaTime > 0 else { return }
+    func minigun(enemyArray: inout [enemy], deltaTime: Double) -> [Double] {
+        guard deltaTime > 0 else { return [-1,-1] }
 
         if cooldown > 0 {
             cooldown = max(0, cooldown - deltaTime)
-            return
+            return [-1,-1]
         }
 
         let aliveIndices = enemyArray.indices.filter { !enemyArray[$0].dead }
-        guard !aliveIndices.isEmpty else { return }
+        guard !aliveIndices.isEmpty else { return [-1,-1] }
 
         let targetIndex: Int
         if targetStrong {
@@ -41,5 +43,6 @@ class Minigun {
         enemyArray[targetIndex].hp = max(0, enemyArray[targetIndex].hp - damage)
         enemyArray[targetIndex].dead = enemyArray[targetIndex].hp == 0
         cooldown = fireRate
+        return [enemyArray[targetIndex].position.x, enemyArray[targetIndex].position.y, 0.2]
     }
 }

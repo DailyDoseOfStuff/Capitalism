@@ -9,7 +9,10 @@ import SwiftUI
 
 struct MinigunView: View {
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Circle()
+            .fill(Color(hue: 0, saturation: 1, brightness: 0, opacity: 1))
+            .stroke(Color(hue: 0, saturation: 0.5, brightness: 0), lineWidth: 3)
+            .frame(width: 5)
     }
 }
 
