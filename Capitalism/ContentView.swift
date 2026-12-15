@@ -13,9 +13,11 @@ struct ContentView: View {
     @State private var hasSpawnedEnemies = false
     @State private var bombEffects: [[Double]] = []
     @State private var minigunEffects: [[Double]] = []
+    @State private var finalDmgMulti = 1.0
 
-    private let minigun = Minigun(fireRate: 0.5, damage: 1, cooldown: 0)
-    private let bomb = Bomb(radius: 80, damage: 1, firerate: 2, cooldown: 0, explosionDuration: 0.5)
+    private let minigun = Minigun(fireRate: 0.5, damage: 1, cooldown: 0, finalDmgMulti: 1.0)
+    private let bomb = Bomb(radius: 80, damage: 1, firerate: 3, cooldown: 0, explosionDuration: 0.5, finalDmgMulti: 1.0)
+    
     private let updateInterval = 0.1
     private let fieldSize = CGSize(width: 370, height: 400)
 
@@ -49,13 +51,13 @@ struct ContentView: View {
                         }
                         
                         //makes bomb effects
-                        ForEach(bombEffects.filter{ !($0[2] == 0.0)}, id: \.self){ coordinate in
+                        ForEach(bombEffects.filter{ !($0[2] == 0.0 || $0[2] == -1.0)}, id: \.self){ coordinate in
                             BombView(radius: bomb.radius)
                                 .position(x: CGFloat(coordinate[0]), y: CGFloat(coordinate[1]))
                         }
                         
                         //makes minigun effects
-                        ForEach(minigunEffects.filter{ !($0[2] == 0.0)}, id: \.self){ coordinate in
+                        ForEach(minigunEffects.filter{ !($0[2] == 0.0 || $0[2] == -1.0)}, id: \.self){ coordinate in
                             MinigunView()
                                 .position(x: CGFloat(coordinate[0]), y: CGFloat(coordinate[1]))
                         }
@@ -66,7 +68,7 @@ struct ContentView: View {
                     .onAppear {
                         guard !hasSpawnedEnemies else { return }
                         hasSpawnedEnemies = true
-                        for _ in 0..<5 {
+                        for _ in 0..<10 {
                             spawnEnemy(level: Int.random(in: 1...4))
                         }
                     }
@@ -79,24 +81,29 @@ struct ContentView: View {
                         Text("minigun upgrades")
                         HStack{
                             VStack{
-                                Button("Upgrade dmg"){
-                                    
+                                Button("upgrade dmg"){
+                                    minigun.damage = minigun.damage + 1
                                 }
                                 .buttonStyle(.borderedProminent)
                                 Text("dmg: \(minigun.damage) -> \(minigun.damage + 1)")
                             }
                             VStack{
                                 Button("upgrade firerate"){
-                                    
+                                    minigun.fireRate = minigun.fireRate - 0.1
                                 }
                                 .buttonStyle(.borderedProminent)
-                                Text("firerate: \(minigun.fireRate.formatted(.number)) -> \((minigun.fireRate - 0.1).formatted(.number))")
+                                .disabled(minigun.fireRate <= 0.15)
+                                if !(minigun.fireRate <= 0.15){
+                                    Text("firerate: \(minigun.fireRate.formatted(.number)) -> \((minigun.fireRate - 0.1).formatted(.number))")
+                                } else {
+                                    Text("maxed (0.1)")
+                                }
                             }
                         }
                         HStack{
                             VStack{
-                                Button("multishot"){
-                                    
+                                Button("upgrade multishot"){
+                                    minigun.multishotAmount = minigun.multishotAmount + 1
                                 }
                                 .buttonStyle(.borderedProminent)
                                 Text("multishot: \(minigun.multishotAmount) -> \(minigun.multishotAmount + 1)")
@@ -106,29 +113,43 @@ struct ContentView: View {
                         HStack{
                             VStack{
                                 Button("Upgrade dmg"){
-                                    
+                                    bomb.damage = bomb.damage + 1
                                 }
                                 .buttonStyle(.borderedProminent)
+                                Text("damage: \(bomb.damage) -> \(bomb.damage + 1)")
                             }
                             VStack{
                                 Button("upgrade firerate"){
-                                    
+                                    bomb.firerate = bomb.firerate - 0.1
                                 }
                                 .buttonStyle(.borderedProminent)
+                                .disabled(bomb.firerate <= 0.5)
+                                if !(bomb.firerate <= 0.5){
+                                    Text("firerate: \(bomb.firerate.formatted(.number)) -> \((bomb.firerate - 0.1).formatted(.number))")
+                                } else {
+                                    Text("maxed (0.5)")
+                                }
                             }
                         }
                         HStack{
                             VStack{
                                 Button("upgrade multishot"){
-                                    
+                                    bomb.multishotAmount = bomb.multishotAmount + 1
                                 }
                                 .buttonStyle(.borderedProminent)
+                                Text("multishot: \(bomb.multishotAmount) -> \(bomb.multishotAmount + 1)")
                             }
                             VStack{
-                                Button("upgrade Range"){
-                                    
+                                Button("upgrade AOE range"){
+                                    bomb.radius = bomb.radius + 5
                                 }
                                 .buttonStyle(.borderedProminent)
+                                .disabled(bomb.radius >= 200)
+                                if !(bomb.radius >= 200){
+                                    Text("range: \(bomb.radius.formatted(.number)) -> \((bomb.radius + 5).formatted(.number))")
+                                } else {
+                                    Text("maxed (200)")
+                                }
                             }
                         }
                     }
@@ -144,17 +165,18 @@ struct ContentView: View {
         .task {
             while !Task.isCancelled {
                 //weapon functions
-                for i in 0..<minigun.multishotAmount {
-                    let minigunCoord = minigun.minigun(enemyArray: &enemies, deltaTime: updateInterval)
-                    if minigunCoord[0] != -1 && minigunCoord[1] != -1{
-                        minigunEffects.append(minigunCoord)
-                        print("added")
+                let minigunCoord = minigun.minigun(enemyArray: &enemies, deltaTime: updateInterval)
+                for coords in minigunCoord{
+                    if coords[0] != -1.0 && coords[1] != -1.0{
+                        minigunEffects.append(coords)
                     }
                 }
                 
                 let bombCoord = bomb.bomb(enemyArray: &enemies, deltaTime: updateInterval)
-                if bombCoord[0] != -1 && bombCoord[1] != -1{
-                    bombEffects.append(bombCoord)
+                for coords in bombCoord{
+                    if coords[0] != -1.0 && coords[1] != -1.0{
+                        bombEffects.append(coords)
+                    }
                 }
                 
                 //weapon effect countdowns

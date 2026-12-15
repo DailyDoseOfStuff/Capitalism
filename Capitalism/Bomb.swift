@@ -12,42 +12,49 @@ class Bomb{
     var firerate: Double
     var cooldown: Double
     var explosionDuration: Double
-
-    init(radius: Double, damage: Int, firerate: Double, cooldown: Double, explosionDuration: Double) {
+    var multishotAmount = 3
+    var finalDmgMulti: Double
+    
+    init(radius: Double, damage: Int, firerate: Double, cooldown: Double, explosionDuration: Double, finalDmgMulti: Double) {
         self.radius = radius
         self.damage = damage
         self.firerate = firerate
         self.cooldown = cooldown
         self.explosionDuration = explosionDuration
+        self.finalDmgMulti = finalDmgMulti
     }
-
-    func bomb(enemyArray: inout [enemy], deltaTime: Double) -> [Double] {
-        guard deltaTime > 0 else { return [-1,-1] }
-
+    
+    func bomb(enemyArray: inout [enemy], deltaTime: Double) -> [[Double]] {
+        guard deltaTime > 0 else { return [[-1,-1, 0]] }
+        
         if cooldown > 0 {
             cooldown = max(0, cooldown - deltaTime)
-            return [-1,-1]
+            return [[-1,-1,0]]
         }
-
+        
         let aliveIndices = enemyArray.indices.filter { !enemyArray[$0].dead }
-        guard !aliveIndices.isEmpty else { return [-1,-1] }
-
-        let xPosition = Int.random(in: Int(0 + radius)...Int(400 - radius))
-        let yPosition = Int.random(in: Int(0 + radius)...Int(400 - radius))
-                
+        guard !aliveIndices.isEmpty else { return [[-1,-1, 0]] }
+        
         var totalDamage = 0
-        for i in 0..<aliveIndices.count{
-            let xEnemy = Double(enemyArray[i].position.x)
-            let yEnemy = Double(enemyArray[i].position.y)
-            let calculation = pow((xEnemy - Double(xPosition)), 2) + pow((yEnemy - Double(yPosition)), 2)
-            //i added 20 so that it counts even if it just touches the enemy (enemy radius size is 20)
-            if calculation <= pow(radius + 20, 2){
-                enemyArray[i].hp = enemyArray[i].hp - damage
-                totalDamage += damage
+        var returnArray: [[Double]] = []
+        for i in 0..<multishotAmount{
+            let xPosition = Int.random(in: Int(0)...Int(400))
+            let yPosition = Int.random(in: Int(0)...Int(400))
+            
+            for i in 0..<aliveIndices.count{
+                let xEnemy = Double(enemyArray[i].position.x)
+                let yEnemy = Double(enemyArray[i].position.y)
+                let calculation = pow((xEnemy - Double(xPosition)), 2) + pow((yEnemy - Double(yPosition)), 2)
+                //i added 20 so that it counts even if it just touches the enemy (enemy radius size is 20)
+                if calculation <= pow(radius + 20, 2){
+                    enemyArray[i].hp = enemyArray[i].hp - Int(Double(damage) * finalDmgMulti)
+                    totalDamage += (damage * Int(finalDmgMulti))
+                }
             }
+            returnArray.append([Double(xPosition), Double(yPosition), explosionDuration])
         }
         print("bombed: \(totalDamage)")
         cooldown = firerate
-        return [Double(xPosition), Double(yPosition), explosionDuration]
+        return returnArray
     }
 }
