@@ -11,6 +11,7 @@ class Minigun {
     var damage: Int
     var cooldown: Double
     var targetStrong = true
+    var targetWeak = false
     var multishotAmount = 3
     var finalDmgMulti: Double
     
@@ -34,16 +35,19 @@ class Minigun {
         guard !aliveIndices.isEmpty else { return [[-1,-1,0]] }
         
         var returnArray: [[Double]] = []
-        for i in 0..<multishotAmount{
+        for _ in 0..<multishotAmount{
             let targetIndex: Int
             if targetStrong {
                 targetIndex = aliveIndices.max {
                     enemyArray[$0].hp < enemyArray[$1].hp
                 } ?? aliveIndices[0]
+            } else if targetWeak {
+                targetIndex = aliveIndices.min {
+                    enemyArray[$0].hp < enemyArray[$1].hp
+                } ?? aliveIndices[0]
             } else {
                 targetIndex = aliveIndices[Int.random(in: 0..<aliveIndices.count)]
             }
-            
             enemyArray[targetIndex].hp = max(0, enemyArray[targetIndex].hp - Int((Double(damage) * finalDmgMulti)))
             enemyArray[targetIndex].dead = enemyArray[targetIndex].hp == 0
             //the 0.2 means that the bullet effect stays on screen for 0.1 seconds
