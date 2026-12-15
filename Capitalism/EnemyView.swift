@@ -30,6 +30,8 @@ struct EnemyView: View {
 
     var body: some View {
         VStack(spacing: 4) {
+            Text("Hp: \(bob.hp) / \(bob.maxHp)")
+                .font(.caption2)
             ProgressView(
                 value: Double(max(0, bob.maxHp)),
                 total: Double(bob.maxHp)

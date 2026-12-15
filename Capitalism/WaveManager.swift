@@ -15,7 +15,7 @@ import SwiftUI
 @Observable
 class waveManager {
 
-    var enemies: [enemy]
+    var enemiesArray: [enemy]
     var currentWave: Int = 1
     var isRunning: Bool = false
     var isGameOver: Bool = false
@@ -25,10 +25,11 @@ class waveManager {
     var waveTime: Int = 300
     var player: playerData = playerData(highestRound: 0)
 
-    init(enemies: [enemy]) {
-        self.enemies = enemies
-        
+    init(enemiesArray: [enemy] = []) {
+        self.enemiesArray = enemiesArray
     }
+    
+    
 
     //startGame
     func start() {
@@ -54,14 +55,14 @@ class waveManager {
     
     //check lose con every timer tick
     func tick() {
-        let enemiesAlive = enemies.contains{ !$0.dead }
+        let enemiesAlive = enemiesArray.contains{ !$0.dead }
         
         if !enemiesAlive {
             advanceWave()
             return
         }
         
-        if timeRemaining > 1{
+        if timeRemaining > 0 {
             timeRemaining -= 1
         }
         
@@ -86,6 +87,6 @@ class waveManager {
         currentWave = 1
         timeRemaining = waveTime
         isGameOver = false
-        enemies.removeAll()
+        enemiesArray.removeAll()
     }
 }
