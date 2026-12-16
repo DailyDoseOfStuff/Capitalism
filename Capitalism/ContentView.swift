@@ -13,15 +13,17 @@ struct ContentView: View {
     @State private var hasSpawnedEnemies = false
     @State private var bombEffects: [[Double]] = []
     @State private var manager = waveManager(enemiesArray: [])
+    @State private var minigunEffects: [[Double]] = []
+    @State private var laserBeamEffects: [[Double]] = []
+    @State private var finalDmgMulti = 1.0
+    @State private var ecoMulti = 1.0
+    @State private var timeMulti = 1.0
+    @State private var enemySizeMulti = 1.0
 
-    private let minigun = Minigun(fireRate: 0.1, damage: 1, cooldown: 0)
-    private let bomb = Bomb(
-        radius: 80,
-        damage: 1,
-        firerate: 2,
-        cooldown: 0,
-        explosionDuration: 0.5
-    )
+    private let minigun = Minigun(fireRate: 0.5, damage: 1, cooldown: 0, finalDmgMulti: 1.0)
+    private let bomb = Bomb(radius: 80, damage: 1, firerate: 3, cooldown: 0, explosionDuration: 0.5, finalDmgMulti: 1.0)
+    private let laserBeam = LaserBeam(width: 50.0, damage: 2, firerate: 2, cooldown: 0, finalDmgMulti: 1.0)
+    
     private let updateInterval = 0.1
     private let fieldSize = CGSize(width: 370, height: 400)
 
@@ -81,58 +83,280 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            VStack {
-                TabView {
-                    Tab("Battle", systemImage: "") {
-
-                        //show currentWave
-
-                        Text("Time Left: \(manager.timeRemaining)")
-                        Text(" Current Wave: \(manager.currentWave)")
-                        Text("Money: $\(manager.player.wallet)")
-
-                        ZStack {
-                            //shows the alive enemies
-                            ForEach(manager.enemiesArray.filter { !$0.dead }) { target in
-                                EnemyView(bob: target)
-                                    .position(target.position)
-                            }
-
-                            //makes bomb effects
-                            ForEach(
-                                bombEffects.filter { !($0[2] == 0.0) },
-                                id: \.self
-                            ) { coordinate in
-                                BombView(radius: bomb.radius)
-                                    .position(
-                                        x: CGFloat(coordinate[0]),
-                                        y: CGFloat(coordinate[1])
-                                    )
+        VStack {
+            Text("Time Left: \(manager.timeRemaining)")
+            Text(" Current Wave: \(manager.currentWave)")
+            Text("Money: $\(manager.player.wallet)")
+            
+            TabView {
+                Tab("Battle", systemImage: "") {
+                    ZStack {
+                        //shows the alive enemies
+                        ForEach(manager.enemiesArray.filter { !$0.dead }) { target in
+                            EnemyView(bob: target, sizeMulti: enemySizeMulti)
+                                .position(target.position)
+                        }
+                        
+                        //makes bomb effects
+                        ForEach(bombEffects.filter{ !($0[2] == 0.0 || $0[2] == -1.0)}, id: \.self){ coordinate in
+                            BombView(radius: bomb.radius)
+                                .position(x: CGFloat(coordinate[0]), y: CGFloat(coordinate[1]))
+                                .opacity(coordinate[2] * 5)
+                        }
+                        
+                        //makes minigun effects
+                        ForEach(minigunEffects.filter{ !($0[2] == 0.0 || $0[2] == -1.0)}, id: \.self){ coordinate in
+                            MinigunView()
+                                .position(x: CGFloat(coordinate[0]), y: CGFloat(coordinate[1]))
+                        }
+                        
+                        //makes laser beam effects
+                        ForEach(laserBeamEffects.filter{ !($0[2] == 0.0 || $0[2] == -1.0)}, id: \.self){ coordinate in
+                            LaserBeamView(width: Int(coordinate[3]), rotation: coordinate[4])
+                                .position(CGPoint(x: coordinate[0], y: coordinate[1]))
+                                .opacity(coordinate[2] * 6)
+                        }
+                        
+                    }
+                    .frame(width: fieldSize.width, height: fieldSize.height)
+                    .border(.black, width: 2)
+                    .clipped()
+                    .onAppear {
+                        guard !hasSpawnedEnemies else { return }
+                        hasSpawnedEnemies = true
+                        spawnWave(for: manager.currentWave)
+                        manager.start()
+                    }
+                    .frame(height: 400)
+                    .frame(maxWidth: .infinity)
+                    VStack{
+                        Text("Target settings")
+                        HStack{
+                            Text("Minigun: ")
+                            if minigun.targetStrong{
+                                Button("Strong"){
+                                    minigun.targetStrong.toggle()
+                                    minigun.targetWeak.toggle()
+                                }
+                                .buttonStyle(.borderedProminent)
+                            } else if minigun.targetWeak{
+                                Button("Weak"){
+                                    minigun.targetWeak.toggle()
+                                }
+                                .buttonStyle(.borderedProminent)
+                            } else {
+                                Button("Random"){
+                                    minigun.targetStrong.toggle()
+                                }
+                                .buttonStyle(.borderedProminent)
                             }
                         }
-                        .frame(width: fieldSize.width, height: fieldSize.height)
-                        .border(.black, width: 2)
-                        .clipped()
-                        .onAppear {
-                            guard !hasSpawnedEnemies else { return }
-                            hasSpawnedEnemies = true
-                            spawnWave(for: manager.currentWave)
-                            manager.start()
+                        HStack{
+                            Text("Bomb")
+                            if bomb.targetRandomPosition{
+                                Button("Random position"){
+                                    bomb.targetRandomPosition.toggle()
+                                    bomb.targetStrong.toggle()
+                                }
+                                .buttonStyle(.borderedProminent)
+                            } else if bomb.targetStrong{
+                                Button("Strong"){
+                                    bomb.targetStrong.toggle()
+                                }
+                                .buttonStyle(.borderedProminent)
+                            } else {
+                                Button("Weak"){
+                                    bomb.targetRandomPosition.toggle()
+                                }
+                                .buttonStyle(.borderedProminent)
+                            }
                         }
-                        .frame(height: 400)
-                 
-                        .frame(maxWidth: .infinity)
-                        //.background(Color.blue)
+                        HStack{
+                            Text("Laser beam")
+                            if laserBeam.targetRandomAngle{
+                                Button("Random angle"){
+                                    laserBeam.targetRandomAngle.toggle()
+                                    laserBeam.targetHorizontal.toggle()
+                                }
+                                .buttonStyle(.borderedProminent)
+                            } else if laserBeam.targetHorizontal{
+                                Button("Horizontal"){
+                                    laserBeam.targetHorizontal.toggle()
+                                }
+                                .buttonStyle(.borderedProminent)
+                            } else {
+                                Button("Vertical"){
+                                    laserBeam.targetRandomAngle.toggle()
+                                }
+                                .buttonStyle(.borderedProminent)
+                            }
+                        }
                     }
-                    Tab("Weapons", systemImage: "") {
-                        Text("wep")
+                }
+                Tab("Weapons", systemImage: "") {
+                    List(){
+                        VStack{
+                            Text("minigun upgrades")
+                            HStack(alignment: .center){
+                                VStack{
+                                    Button("damage"){
+                                        minigun.damage = minigun.damage + 1
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    Text("dmg: \(minigun.damage) -> \(minigun.damage + 1)")
+                                }
+                                VStack{
+                                    Button("firerate"){
+                                        minigun.fireRate = minigun.fireRate - 0.1
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .disabled(minigun.fireRate <= 0.15)
+                                    if !(minigun.fireRate <= 0.15){
+                                        Text("firerate: \(minigun.fireRate.formatted(.number)) -> \((minigun.fireRate - 0.1).formatted(.number))")
+                                    } else {
+                                        Text("maxed (0.1)")
+                                    }
+                                }
+                            }
+                            HStack{
+                                VStack{
+                                    Button("multishot"){
+                                        minigun.multishotAmount = minigun.multishotAmount + 1
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    Text("multishot: \(minigun.multishotAmount) -> \(minigun.multishotAmount + 1)")
+                                }
+                            }
+                            Spacer(minLength: 50)
+                            Text("bomb upgrades")
+                            HStack{
+                                VStack{
+                                    Button("damage"){
+                                        bomb.damage = bomb.damage + 1
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    Text("damage: \(bomb.damage) -> \(bomb.damage + 1)")
+                                }
+                                VStack{
+                                    Button("firerate"){
+                                        bomb.firerate = bomb.firerate - 0.1
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .disabled(bomb.firerate <= 0.5)
+                                    if !(bomb.firerate <= 0.5){
+                                        Text("firerate: \(bomb.firerate.formatted(.number)) -> \((bomb.firerate - 0.1).formatted(.number))")
+                                    } else {
+                                        Text("maxed (0.5)")
+                                    }
+                                }
+                            }
+                            HStack{
+                                VStack{
+                                    Button("multishot"){
+                                        bomb.multishotAmount = bomb.multishotAmount + 1
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    Text("multishot: \(bomb.multishotAmount) -> \(bomb.multishotAmount + 1)")
+                                }
+                                VStack{
+                                    Button("AOE radius"){
+                                        bomb.radius = bomb.radius + 5
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .disabled(bomb.radius >= 200)
+                                    if !(bomb.radius >= 200){
+                                        Text("range: \(bomb.radius.formatted(.number)) -> \((bomb.radius + 5).formatted(.number))")
+                                    } else {
+                                        Text("maxed (200)")
+                                    }
+                                }
+                            }
+                            Spacer(minLength: 50)
+                            Text("laser upgrades")
+                            HStack{
+                                VStack{
+                                    Button("damage"){
+                                        laserBeam.damage = laserBeam.damage + 1
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    Text("damage: \(laserBeam.damage) -> \(laserBeam.damage + 1)")
+                                }
+                                VStack{
+                                    Button("firerate"){
+                                        laserBeam.firerate = laserBeam.firerate - 0.1
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .disabled(laserBeam.firerate <= 0.5)
+                                    if !(laserBeam.firerate <= 0.5){
+                                        Text("firerate: \(laserBeam.firerate.formatted(.number)) -> \((laserBeam.firerate - 0.1).formatted(.number))")
+                                    } else {
+                                        Text("maxed (0.5)")
+                                    }
+                                }
+                            }
+                            HStack{
+                                VStack{
+                                    Button("multishot"){
+                                        laserBeam.multishotAmount = laserBeam.multishotAmount + 1
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    Text("multishot: \(laserBeam.multishotAmount) -> \(laserBeam.multishotAmount + 1)")
+                                }
+                                VStack{
+                                    Button("width"){
+                                        laserBeam.width = laserBeam.width + 5
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .disabled(laserBeam.width >= 200)
+                                    if !(laserBeam.width >= 200){
+                                        Text("range: \(laserBeam.width.formatted(.number)) -> \((laserBeam.width + 5).formatted(.number))")
+                                    } else {
+                                        Text("maxed (200)")
+                                    }
+                                }
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .center)
                     }
-                    Tab("Upgrades", systemImage: "") {
-                        Text("upg")
+                }
+                Tab("Upgrades", systemImage: "") {
+                    List{
+                        VStack{
+                            Text("Note: every multiplier will truncate down")
+                            Button("Damage multiplier"){
+                                finalDmgMulti = finalDmgMulti + 0.1
+                            }
+                            .buttonStyle(.borderedProminent)
+                            Text("\(finalDmgMulti.formatted(.number))x -> \((finalDmgMulti + 0.1).formatted(.number))x")
+                            
+                            Button("Eco multiplier"){
+                                ecoMulti = ecoMulti + 0.1
+                            }
+                            .buttonStyle(.borderedProminent)
+                            Text("\(ecoMulti.formatted(.number))x -> \((ecoMulti + 0.1).formatted(.number))x")
+                            
+                            Button("More time"){
+                                timeMulti = timeMulti + 0.1
+                            }
+                            .buttonStyle(.borderedProminent)
+                            Text("\(timeMulti.formatted(.number))x -> \((timeMulti + 0.1).formatted(.number))x")
+                        }
+                        .frame(maxWidth: .infinity, alignment: .center)
                     }
-                    Tab("Settings", systemImage: "") {
-                        Text("set")
+                }
+                Tab("Settings", systemImage: "") {
+                    List{
+                        VStack{
+                            Text("Enemy size (hitboxes will still count with 1x sizes)")
+                            Slider(value: $enemySizeMulti, in: 0.5...2, step: 0.25) {
+                            } minimumValueLabel: {
+                                Text("0.5x")
+                            } maximumValueLabel: {
+                                Text("2x")
+                            }
+                        }
                     }
+                }
                 }
             }
 
@@ -168,25 +392,42 @@ struct ContentView: View {
             while !Task.isCancelled {
                 if !manager.isGameOver {
                     //weapon functions
-                    minigun.minigun(enemyArray: &manager.enemiesArray, deltaTime: updateInterval)
-                    let bombCoord = bomb.bomb(
-                        enemyArray: &manager.enemiesArray,
-                        deltaTime: updateInterval
-                    )
-                    if bombCoord[0] != -1 && bombCoord[1] != -1 {
-                        bombEffects.append(bombCoord)
+                    let minigunCoord = minigun.minigun(enemyArray: &manager.enemiesArray, deltaTime: updateInterval)
+                    for coords in minigunCoord{
+                        if coords[0] != -1.0 && coords[1] != -1.0{
+                            minigunEffects.append(coords)
+                        }
                     }
+                
+                    let bombCoord = bomb.bomb(enemyArray: &manager.enemiesArray, deltaTime: updateInterval)
+                    for coords in bombCoord{
+                        if coords[0] != -1.0 && coords[1] != -1.0{
+                            bombEffects.append(coords)
+                        }
+                    }
+                
+                    let laserBeamCoord = laserBeam.LaserBeam(enemyArray: &manager.enemiesArray, deltaTime: updateInterval)
+                    for coords in laserBeamCoord{
+                        if coords[0] != -1.0 && coords[1] != -1.0{
+                            laserBeamEffects.append(coords)
+                        }
+                    }
+                
+                    //weapon effect countdowns
+                    for i in 0..<bombEffects.count{
+                        bombEffects[i][2] = max(bombEffects[i][2] - updateInterval, 0)
+                    }
+                
+                    for i in 0..<minigunEffects.count{
+                        minigunEffects[i][2] = max(minigunEffects[i][2] - updateInterval, 0)
+                    }
+                
+                    for i in 0..<laserBeamEffects.count{
+                        laserBeamEffects[i][2] = max(laserBeamEffects[i][2] - updateInterval, 0)
+                    }
+                
                     await processGameTick()
-
-                    //bomb effect duration countdown
-                    for i in 0..<bombEffects.count {
-                        bombEffects[i][2] = max(
-                            bombEffects[i][2] - updateInterval,
-                            0
-                        )
-                    }
                 }
-
                 try? await Task.sleep(for: .seconds(updateInterval))
             }
         }
