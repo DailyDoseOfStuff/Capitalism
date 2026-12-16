@@ -88,5 +88,6 @@ class waveManager {
         timeRemaining = waveTime
         isGameOver = false
         enemiesArray.removeAll()
+        player.wallet = 0
     }
 }

@@ -17,6 +17,9 @@ struct enemy: Identifiable {
     var position: CGPoint
     var radius: CGFloat
     var wave: Int
+    
+    //for money calc
+    var dmgTaken: Int = 0
 
     var color: Color {
         switch level {
@@ -58,6 +61,15 @@ struct enemy: Identifiable {
 
         self.hp = self.maxHp
         self.wave = wave
+    }
+
+    //takes dmgTaken off hp and returns the damage actually dealt (overkill doesn't count)
+    mutating func applyDamage() -> Int {
+        let dealt = min(hp, dmgTaken)
+        hp -= dealt
+        dmgTaken = 0
+        dead = hp <= 0
+        return dealt
     }
 
 }

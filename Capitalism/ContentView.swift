@@ -65,6 +65,19 @@ struct ContentView: View {
         spawnWave(for: manager.currentWave)
         manager.start()
     }
+    
+    //every tick, goes through dmg done and adds money. 
+    @MainActor
+    private func processGameTick() async {
+        var moneyEarned = 0
+        for i in manager.enemiesArray.indices {
+            moneyEarned += manager.enemiesArray[i].applyDamage()
+        }
+        guard moneyEarned > 0 else { return }
+
+        manager.player.wallet += moneyEarned
+        manager.enemiesArray.removeAll { $0.dead }
+    }
 
     var body: some View {
         ZStack {
@@ -76,6 +89,7 @@ struct ContentView: View {
 
                         Text("Time Left: \(manager.timeRemaining)")
                         Text(" Current Wave: \(manager.currentWave)")
+                        Text("Money: $\(manager.player.wallet)")
 
                         ZStack {
                             //shows the alive enemies
@@ -162,6 +176,7 @@ struct ContentView: View {
                     if bombCoord[0] != -1 && bombCoord[1] != -1 {
                         bombEffects.append(bombCoord)
                     }
+                    await processGameTick()
 
                     //bomb effect duration countdown
                     for i in 0..<bombEffects.count {

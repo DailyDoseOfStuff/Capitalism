@@ -39,8 +39,7 @@ class Minigun {
             targetIndex = aliveIndices[Int.random(in: 0..<aliveIndices.count)]
         }
 
-        enemyArray[targetIndex].hp = max(0, enemyArray[targetIndex].hp - damage)
-        enemyArray[targetIndex].dead = enemyArray[targetIndex].hp == 0
+        enemyArray[targetIndex].dmgTaken += damage
         cooldown = fireRate
     }
 }

@@ -42,7 +42,7 @@ class Bomb{
             let calculation = pow((xEnemy - Double(xPosition)), 2) + pow((yEnemy - Double(yPosition)), 2)
             //i added 20 so that it counts even if it just touches the enemy (enemy radius size is 20)
             if calculation <= pow(radius + 20, 2){
-                enemyArray[i].hp = enemyArray[i].hp - damage
+                enemyArray[i].dmgTaken += damage
                 totalDamage += damage
             }
         }

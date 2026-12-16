@@ -13,6 +13,8 @@ import Observation
 class playerData{
     
     let highRoundKey = "highestRound"
+
+    var wallet: Int = 0
     
     var highestRound: Int {
         didSet {
