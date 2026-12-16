@@ -21,8 +21,8 @@ class waveManager {
     var isGameOver: Bool = false
     
     var timer: Timer?
-    var timeRemaining: Int = 300
-    var waveTime: Int = 300
+    var timeRemaining: Int = 45
+    var waveTime: Int = 45
     var player: playerData = playerData(highestRound: 0)
 
     init(enemiesArray: [enemy] = []) {
