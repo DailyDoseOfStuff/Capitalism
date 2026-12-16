@@ -16,6 +16,7 @@ class Bomb{
     var finalDmgMulti: Double
     var targetRandomPosition = true
     var targetStrong = false
+    var lifetimeDamage = 0
     
     init(radius: Double, damage: Int, firerate: Double, cooldown: Double, explosionDuration: Double, finalDmgMulti: Double) {
         self.radius = radius
@@ -93,8 +94,9 @@ class Bomb{
                 returnArray.append([Double(xPosition), Double(yPosition), explosionDuration])
             }
         }
-        print("bombed: \(totalDamage)")
+        print("bomb: \(totalDamage)")
         cooldown = firerate
+        lifetimeDamage = lifetimeDamage + totalDamage
         return returnArray
     }
 }

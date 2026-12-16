@@ -11,6 +11,7 @@ import SwiftUI
 struct EnemyView: View {
     let bob: enemy
     let radius: CGFloat = 20
+    let sizeMulti: Double
 
     //changes color depending on %hp left
     var hpColor: Color {
@@ -36,11 +37,11 @@ struct EnemyView: View {
             )
             .progressViewStyle(.linear)
             .tint(hpColor)
-            .frame(width: bob.radius * 1.5)
+            .frame(width: bob.radius * 1.5 * sizeMulti)
             Circle()
                 .fill(bob.color)
                 .stroke(.black, lineWidth: 2)
-                .frame(width: radius * 2, height: radius * 2)
+                .frame(width: radius * 2 * sizeMulti, height: radius * 2 * sizeMulti)
             Text("level: \(bob.level)")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
@@ -51,10 +52,10 @@ struct EnemyView: View {
 
 #Preview {
     HStack(spacing: 16) {
-        EnemyView(bob: enemy(level: 1))
-        EnemyView(bob: enemy(level: 2))
-        EnemyView(bob: enemy(level: 3))
-        EnemyView(bob: enemy(level: 4))
+        EnemyView(bob: enemy(level: 1), sizeMulti: 1.0)
+        EnemyView(bob: enemy(level: 2), sizeMulti: 1.0)
+        EnemyView(bob: enemy(level: 3), sizeMulti: 1.0)
+        EnemyView(bob: enemy(level: 4), sizeMulti: 1.0)
     }
     .padding()
 }
