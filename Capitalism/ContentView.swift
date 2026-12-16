@@ -19,6 +19,10 @@ struct ContentView: View {
     @State private var ecoMulti = 1.0
     @State private var timeMulti = 1.0
     @State private var enemySizeMulti = 1.0
+    
+    @State private var dmgCost = 10
+    @State private var ecoCost = 10
+    @State private var timeCost = 10
 
     private let minigun = Minigun(fireRate: 0.5, damage: 1, cooldown: 0, finalDmgMulti: 1.0)
     private let bomb = Bomb(radius: 80, damage: 1, firerate: 3, cooldown: 0, explosionDuration: 0.5, finalDmgMulti: 1.0)
@@ -26,6 +30,22 @@ struct ContentView: View {
     
     private let updateInterval = 0.1
     private let fieldSize = CGSize(width: 370, height: 400)
+    
+    @State private var upgradeLevels: [String: Int] = [:]
+    private func cost(_ key: String) -> Int { 10 + 5 * (upgradeLevels[key] ?? 0) }
+    private func buy(_ key: String, _ apply: () -> Void) {
+        let c = cost(key)
+        guard manager.player.wallet >= c else { return }
+        manager.player.wallet -= c
+        upgradeLevels[key, default: 0] += 1
+        apply()
+    }
+
+    private func applyDmgMulti() {
+        minigun.finalDmgMulti = finalDmgMulti
+        bomb.finalDmgMulti = finalDmgMulti
+        laserBeam.finalDmgMulti = finalDmgMulti
+    }
 
     private func spawnEnemy(level: Int, radius: CGFloat = 20) {
         let minX = radius
@@ -64,6 +84,13 @@ struct ContentView: View {
     private func restartGame() {
         bombEffects.removeAll()
         manager.reset()
+        finalDmgMulti = 1.0; ecoMulti = 1.0; timeMulti = 1.0
+        dmgCost = 10; ecoCost = 10; timeCost = 10
+        upgradeLevels = [:]
+        minigun.damage = 1; minigun.fireRate = 0.5; minigun.multishotAmount = 3
+        bomb.damage = 1; bomb.firerate = 3; bomb.multishotAmount = 3; bomb.radius = 80
+        laserBeam.damage = 2; laserBeam.firerate = 2; laserBeam.multishotAmount = 3; laserBeam.width = 50
+        applyDmgMulti()
         spawnWave(for: manager.currentWave)
         manager.start()
     }
@@ -77,7 +104,7 @@ struct ContentView: View {
         }
         guard moneyEarned > 0 else { return }
 
-        manager.player.wallet += moneyEarned
+        manager.player.wallet += Int(Double(moneyEarned) * ecoMulti)
         manager.enemiesArray.removeAll { $0.dead }
     }
 
@@ -199,17 +226,23 @@ struct ContentView: View {
                             Text("minigun upgrades")
                             HStack(alignment: .center){
                                 VStack{
-                                    Button("damage"){
-                                        minigun.damage = minigun.damage + 1
+                                    Button("damage ($\(cost("minigun.damage")))"){
+                                        buy("minigun.damage") {
+                                            minigun.damage = minigun.damage + 1
+                                        }
                                     }
                                     .buttonStyle(.borderedProminent)
+                                    .disabled(manager.player.wallet < cost("minigun.damage"))
                                     Text("dmg: \(minigun.damage) -> \(minigun.damage + 1)")
                                 }
                                 VStack{
-                                    Button("firerate"){
-                                        minigun.fireRate = minigun.fireRate - 0.1
+                                    Button("firerate ($\(cost("minigun.firerate")))"){
+                                        buy("minigun.firerate") {
+                                            minigun.fireRate = minigun.fireRate - 0.1
+                                        }
                                     }
                                     .buttonStyle(.borderedProminent)
+                                    .disabled(manager.player.wallet < cost("minigun.firerate"))
                                     .disabled(minigun.fireRate <= 0.15)
                                     if !(minigun.fireRate <= 0.15){
                                         Text("firerate: \(minigun.fireRate.formatted(.number)) -> \((minigun.fireRate - 0.1).formatted(.number))")
@@ -220,10 +253,13 @@ struct ContentView: View {
                             }
                             HStack{
                                 VStack{
-                                    Button("multishot"){
-                                        minigun.multishotAmount = minigun.multishotAmount + 1
+                                    Button("multishot ($\(cost("minigun.multishot")))"){
+                                        buy("minigun.multishot") {
+                                            minigun.multishotAmount = minigun.multishotAmount + 1
+                                        }
                                     }
                                     .buttonStyle(.borderedProminent)
+                                    .disabled(manager.player.wallet < cost("minigun.multishot"))
                                     Text("multishot: \(minigun.multishotAmount) -> \(minigun.multishotAmount + 1)")
                                 }
                             }
@@ -231,17 +267,23 @@ struct ContentView: View {
                             Text("bomb upgrades")
                             HStack{
                                 VStack{
-                                    Button("damage"){
-                                        bomb.damage = bomb.damage + 1
+                                    Button("damage ($\(cost("bomb.damage")))"){
+                                        buy("bomb.damage") {
+                                            bomb.damage = bomb.damage + 1
+                                        }
                                     }
                                     .buttonStyle(.borderedProminent)
+                                    .disabled(manager.player.wallet < cost("bomb.damage"))
                                     Text("damage: \(bomb.damage) -> \(bomb.damage + 1)")
                                 }
                                 VStack{
-                                    Button("firerate"){
-                                        bomb.firerate = bomb.firerate - 0.1
+                                    Button("firerate ($\(cost("bomb.firerate")))"){
+                                        buy("bomb.firerate") {
+                                            bomb.firerate = bomb.firerate - 0.1
+                                        }
                                     }
                                     .buttonStyle(.borderedProminent)
+                                    .disabled(manager.player.wallet < cost("bomb.firerate"))
                                     .disabled(bomb.firerate <= 0.5)
                                     if !(bomb.firerate <= 0.5){
                                         Text("firerate: \(bomb.firerate.formatted(.number)) -> \((bomb.firerate - 0.1).formatted(.number))")
@@ -252,17 +294,23 @@ struct ContentView: View {
                             }
                             HStack{
                                 VStack{
-                                    Button("multishot"){
-                                        bomb.multishotAmount = bomb.multishotAmount + 1
+                                    Button("multishot ($\(cost("bomb.multishot")))"){
+                                        buy("bomb.multishot") {
+                                            bomb.multishotAmount = bomb.multishotAmount + 1
+                                        }
                                     }
                                     .buttonStyle(.borderedProminent)
+                                    .disabled(manager.player.wallet < cost("bomb.multishot"))
                                     Text("multishot: \(bomb.multishotAmount) -> \(bomb.multishotAmount + 1)")
                                 }
                                 VStack{
-                                    Button("AOE radius"){
-                                        bomb.radius = bomb.radius + 5
+                                    Button("AOE radius ($\(cost("bomb.AOE radius")))"){
+                                        buy("bomb.AOE radius") {
+                                            bomb.radius = bomb.radius + 5
+                                        }
                                     }
                                     .buttonStyle(.borderedProminent)
+                                    .disabled(manager.player.wallet < cost("bomb.AOE radius"))
                                     .disabled(bomb.radius >= 200)
                                     if !(bomb.radius >= 200){
                                         Text("range: \(bomb.radius.formatted(.number)) -> \((bomb.radius + 5).formatted(.number))")
@@ -275,17 +323,23 @@ struct ContentView: View {
                             Text("laser upgrades")
                             HStack{
                                 VStack{
-                                    Button("damage"){
-                                        laserBeam.damage = laserBeam.damage + 1
+                                    Button("damage ($\(cost("laserBeam.damage")))"){
+                                        buy("laserBeam.damage") {
+                                            laserBeam.damage = laserBeam.damage + 1
+                                        }
                                     }
                                     .buttonStyle(.borderedProminent)
+                                    .disabled(manager.player.wallet < cost("laserBeam.damage"))
                                     Text("damage: \(laserBeam.damage) -> \(laserBeam.damage + 1)")
                                 }
                                 VStack{
-                                    Button("firerate"){
-                                        laserBeam.firerate = laserBeam.firerate - 0.1
+                                    Button("firerate ($\(cost("laserBeam.firerate")))"){
+                                        buy("laserBeam.firerate") {
+                                            laserBeam.firerate = laserBeam.firerate - 0.1
+                                        }
                                     }
                                     .buttonStyle(.borderedProminent)
+                                    .disabled(manager.player.wallet < cost("laserBeam.firerate"))
                                     .disabled(laserBeam.firerate <= 0.5)
                                     if !(laserBeam.firerate <= 0.5){
                                         Text("firerate: \(laserBeam.firerate.formatted(.number)) -> \((laserBeam.firerate - 0.1).formatted(.number))")
@@ -296,17 +350,23 @@ struct ContentView: View {
                             }
                             HStack{
                                 VStack{
-                                    Button("multishot"){
-                                        laserBeam.multishotAmount = laserBeam.multishotAmount + 1
+                                    Button("multishot ($\(cost("laserBeam.multishot")))"){
+                                        buy("laserBeam.multishot") {
+                                            laserBeam.multishotAmount = laserBeam.multishotAmount + 1
+                                        }
                                     }
                                     .buttonStyle(.borderedProminent)
+                                    .disabled(manager.player.wallet < cost("laserBeam.multishot"))
                                     Text("multishot: \(laserBeam.multishotAmount) -> \(laserBeam.multishotAmount + 1)")
                                 }
                                 VStack{
-                                    Button("width"){
-                                        laserBeam.width = laserBeam.width + 5
+                                    Button("width ($\(cost("laserBeam.width")))"){
+                                        buy("laserBeam.width") {
+                                            laserBeam.width = laserBeam.width + 5
+                                        }
                                     }
                                     .buttonStyle(.borderedProminent)
+                                    .disabled(manager.player.wallet < cost("laserBeam.width"))
                                     .disabled(laserBeam.width >= 200)
                                     if !(laserBeam.width >= 200){
                                         Text("range: \(laserBeam.width.formatted(.number)) -> \((laserBeam.width + 5).formatted(.number))")
@@ -323,22 +383,36 @@ struct ContentView: View {
                     List{
                         VStack{
                             Text("Note: every multiplier will truncate down")
-                            Button("Damage multiplier"){
-                                finalDmgMulti = finalDmgMulti + 0.1
+                            Button("Damage multiplier: $\(dmgCost)"){
+                                guard manager.player.wallet >= dmgCost else { return }
+                                manager.player.wallet -= dmgCost
+                                dmgCost += 5
+                                finalDmgMulti = (finalDmgMulti * 10).rounded() / 10 + 0.1
+                                applyDmgMulti()
                             }
                             .buttonStyle(.borderedProminent)
+                            .disabled(manager.player.wallet < dmgCost)
                             Text("\(finalDmgMulti.formatted(.number))x -> \((finalDmgMulti + 0.1).formatted(.number))x")
                             
-                            Button("Eco multiplier"){
-                                ecoMulti = ecoMulti + 0.1
+                            Button("Eco multiplier: $\(ecoCost)"){
+                                guard manager.player.wallet >= ecoCost else {return}
+                                manager.player.wallet -= ecoCost
+                                ecoCost += 5
+                                ecoMulti = (ecoMulti * 10).rounded() / 10 + 0.1
                             }
                             .buttonStyle(.borderedProminent)
+                            .disabled(manager.player.wallet < ecoCost)
                             Text("\(ecoMulti.formatted(.number))x -> \((ecoMulti + 0.1).formatted(.number))x")
                             
-                            Button("More time"){
-                                timeMulti = timeMulti + 0.1
+                            Button("More time: $\(timeCost)"){
+                                guard manager.player.wallet >= timeCost else { return }
+                                manager.player.wallet -= timeCost
+                                timeCost += 5
+                                timeMulti = (timeMulti * 10).rounded() / 10 + 0.1
+                                manager.waveTime = Int(300 * timeMulti)
                             }
                             .buttonStyle(.borderedProminent)
+                            .disabled(manager.player.wallet < timeCost)
                             Text("\(timeMulti.formatted(.number))x -> \((timeMulti + 0.1).formatted(.number))x")
                         }
                         .frame(maxWidth: .infinity, alignment: .center)
