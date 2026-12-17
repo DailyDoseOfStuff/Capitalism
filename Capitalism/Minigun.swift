@@ -13,7 +13,7 @@ class Minigun {
     var cooldown: Double
     var targetStrong = true
     var targetWeak = false
-    var multishotAmount = 3
+    var multishotAmount = 1
     var finalDmgMulti: Double
     var lifetimeDamage = 0
     
@@ -55,7 +55,7 @@ class Minigun {
             enemyArray[targetIndex].dmgTaken += Int(Double(damage) * finalDmgMulti)
             totalDamage = totalDamage + Int(Double(damage) * finalDmgMulti)
             //the 0.2 means that the bullet effect stays on screen for 0.1 seconds
-            returnArray.append([enemyArray[targetIndex].position.x, enemyArray[targetIndex].position.y, 0.2])
+            returnArray.append([enemyArray[targetIndex].position.x, enemyArray[targetIndex].position.y, 0.4])
         }
         print("Mini: \(totalDamage)")
         cooldown = fireRate

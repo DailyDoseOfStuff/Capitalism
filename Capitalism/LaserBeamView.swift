@@ -20,11 +20,15 @@ struct LaserBeamView: View {
             Rectangle()
                 .frame(width: 1200, height: CGFloat(width/2))
                 .rotationEffect(Angle(radians: rotation))
-                .foregroundStyle(Color(red: 1, green: 0.5, blue: 0.5, opacity: 0.5))
+                .foregroundStyle(Color(red: 1, green: 0.682, blue: 0, opacity: 0.5))
             Rectangle()
-                .frame(width: 1200, height: CGFloat(width/4))
+                .frame(width: 1200, height: CGFloat(width/5))
                 .rotationEffect(Angle(radians: rotation))
-                .foregroundStyle(Color(red: 1, green: 0.75, blue: 0.75, opacity: 0.25))
+                .foregroundStyle(Color(red: 0.953, green: 0.976, blue: 0.137, opacity: 0.5))
+            Rectangle()
+                .frame(width: 1200, height: CGFloat(width/9))
+                .rotationEffect(Angle(radians: rotation))
+                .foregroundStyle(Color(red: 1, green: 1, blue: 1, opacity: 0.5))
         }
     }
 }

@@ -20,19 +20,27 @@ struct ContentView: View {
     @State private var timeMulti = 1.0
     @State private var enemySizeMulti = 1.0
     
-    @State private var dmgCost = 10
-    @State private var ecoCost = 10
-    @State private var timeCost = 10
+    @State private var dmgCost = 10000
+    @State private var ecoCost = 100000
+    @State private var timeCost = 1000000
 
     private let minigun = Minigun(fireRate: 0.5, damage: 1, cooldown: 0, finalDmgMulti: 1.0)
     private let bomb = Bomb(radius: 80, damage: 1, firerate: 3, cooldown: 0, explosionDuration: 0.5, finalDmgMulti: 1.0)
-    private let laserBeam = LaserBeam(width: 50.0, damage: 2, firerate: 2, cooldown: 0, finalDmgMulti: 1.0)
+    private let laserBeam = LaserBeam(width: 20.0, damage: 1, firerate: 2, cooldown: 0, finalDmgMulti: 1.0)
     
     private let updateInterval = 0.1
     private let fieldSize = CGSize(width: 370, height: 400)
     
     @State private var upgradeLevels: [String: Int] = [:]
-    private func cost(_ key: String) -> Int { 10 + 5 * (upgradeLevels[key] ?? 0) }
+//    private func cost(_ key: String) -> Int { 10 + 5 * (upgradeLevels[key] ?? 0) }
+    
+    //I was thinking this might be better since we get so much cash
+    //they would counter the exponential by upgrading their eco
+    //the early levels are still too easy to get tho
+    private func cost(_ key: String) -> Int { 10 + Int(pow(3.0, Double(upgradeLevels[key] ?? 0))) }
+    
+    
+    
     private func buy(_ key: String, _ apply: () -> Void) {
         let c = cost(key)
         guard manager.player.wallet >= c else { return }
@@ -85,11 +93,11 @@ struct ContentView: View {
         bombEffects.removeAll()
         manager.reset()
         finalDmgMulti = 1.0; ecoMulti = 1.0; timeMulti = 1.0
-        dmgCost = 10; ecoCost = 10; timeCost = 10
+        dmgCost = 10000; ecoCost = 100000; timeCost = 1000000
         upgradeLevels = [:]
-        minigun.damage = 1; minigun.fireRate = 0.5; minigun.multishotAmount = 3
-        bomb.damage = 1; bomb.firerate = 3; bomb.multishotAmount = 3; bomb.radius = 80
-        laserBeam.damage = 2; laserBeam.firerate = 2; laserBeam.multishotAmount = 3; laserBeam.width = 50
+        minigun.damage = 1; minigun.fireRate = 0.5; minigun.multishotAmount = 1
+        bomb.damage = 1; bomb.firerate = 3; bomb.multishotAmount = 1; bomb.radius = 80
+        laserBeam.damage = 1; laserBeam.firerate = 2; laserBeam.multishotAmount = 1; laserBeam.width = 20
         applyDmgMulti()
         spawnWave(for: manager.currentWave)
         manager.start()
@@ -134,7 +142,7 @@ struct ContentView: View {
                         //makes minigun effects
                         ForEach(minigunEffects.filter{ !($0[2] == 0.0 || $0[2] == -1.0)}, id: \.self){ coordinate in
                             MinigunView()
-                                .position(x: CGFloat(coordinate[0]), y: CGFloat(coordinate[1]))
+                                .position(x: CGFloat(coordinate[0]), y: CGFloat(coordinate[1]) + 5)
                         }
                         
                         //makes laser beam effects
@@ -386,7 +394,7 @@ struct ContentView: View {
                             Button("Damage multiplier: $\(dmgCost)"){
                                 guard manager.player.wallet >= dmgCost else { return }
                                 manager.player.wallet -= dmgCost
-                                dmgCost += 5
+                                dmgCost += 10000
                                 finalDmgMulti = (finalDmgMulti * 10).rounded() / 10 + 0.1
                                 applyDmgMulti()
                             }
@@ -397,7 +405,7 @@ struct ContentView: View {
                             Button("Eco multiplier: $\(ecoCost)"){
                                 guard manager.player.wallet >= ecoCost else {return}
                                 manager.player.wallet -= ecoCost
-                                ecoCost += 5
+                                ecoCost += 100000
                                 ecoMulti = (ecoMulti * 10).rounded() / 10 + 0.1
                             }
                             .buttonStyle(.borderedProminent)
@@ -407,7 +415,7 @@ struct ContentView: View {
                             Button("More time: $\(timeCost)"){
                                 guard manager.player.wallet >= timeCost else { return }
                                 manager.player.wallet -= timeCost
-                                timeCost += 5
+                                timeCost += 1000000
                                 timeMulti = (timeMulti * 10).rounded() / 10 + 0.1
                                 manager.waveTime = Int(45 * timeMulti)
                             }

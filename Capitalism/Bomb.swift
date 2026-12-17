@@ -12,7 +12,7 @@ class Bomb{
     var firerate: Double
     var cooldown: Double
     var explosionDuration: Double
-    var multishotAmount = 3
+    var multishotAmount = 1
     var finalDmgMulti: Double
     var targetRandomPosition = true
     var targetStrong = false
