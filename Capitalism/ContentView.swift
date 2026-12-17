@@ -124,7 +124,7 @@ struct ContentView: View {
             Text("Money: $\(manager.player.wallet)")
             
             TabView {
-                Tab("Battle", systemImage: "") {
+                Tab("Battle", systemImage: "flame") {
                     ZStack {
                         //shows the alive enemies
                         ForEach(manager.enemiesArray.filter { !$0.dead }) { target in
@@ -228,7 +228,7 @@ struct ContentView: View {
                         }
                     }
                 }
-                Tab("Weapons", systemImage: "") {
+                Tab("Weapons", systemImage: "scope") {
                     List(){
                         VStack{
                             Text("minigun upgrades")
@@ -426,7 +426,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity, alignment: .center)
                     }
                 }
-                Tab("Settings", systemImage: "") {
+                Tab("Settings", systemImage: "gearshape") {
                     List{
                         VStack{
                             Text("Enemy size (hitboxes will still count with 1x sizes)")
