@@ -379,7 +379,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity, alignment: .center)
                     }
                 }
-                Tab("Upgrades", systemImage: "") {
+                Tab("Upgrades", systemImage: "gear") {
                     List{
                         VStack{
                             Text("Note: every multiplier will truncate down")
@@ -409,7 +409,7 @@ struct ContentView: View {
                                 manager.player.wallet -= timeCost
                                 timeCost += 5
                                 timeMulti = (timeMulti * 10).rounded() / 10 + 0.1
-                                manager.waveTime = Int(300 * timeMulti)
+                                manager.waveTime = Int(45 * timeMulti)
                             }
                             .buttonStyle(.borderedProminent)
                             .disabled(manager.player.wallet < timeCost)
@@ -432,8 +432,8 @@ struct ContentView: View {
                     }
                 }
                 }
-            }
-
+            } //VStack End
+            
             if manager.isGameOver {
                 Color.black.opacity(0.6)
                     .ignoresSafeArea()
