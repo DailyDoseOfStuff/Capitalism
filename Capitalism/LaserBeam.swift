@@ -11,7 +11,7 @@ class LaserBeam{
     var damage: Int
     var firerate: Double
     var cooldown: Double
-    var multishotAmount = 3
+    var multishotAmount = 1
     var finalDmgMulti: Double
     var targetRandomAngle = true
     var targetHorizontal = false
